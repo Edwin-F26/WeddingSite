@@ -1,16 +1,10 @@
 import { useEffect, useState } from 'react';
 import { couple } from '../data/wedding';
-
-const LINKS = [
-  { href: '#invitation', label: 'Invitation' },
-  { href: '#location', label: 'Location' },
-  { href: '#schedule', label: 'Itinerary' },
-  { href: '#dress-code', label: 'Dress Code' },
-  { href: '#rsvp', label: 'RSVP' },
-];
+import { LangToggle, useLang } from '../i18n';
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const { t } = useLang();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -30,14 +24,15 @@ export default function Nav() {
           height="405"
         />
       </a>
-      <nav aria-label="Sections">
+      <nav aria-label={t.nav.sections}>
         <ul className="nav__links">
-          {LINKS.map((l) => (
+          {t.nav.links.map((l) => (
             <li key={l.href}>
               <a href={l.href}>{l.label}</a>
             </li>
           ))}
         </ul>
+        <LangToggle />
       </nav>
     </header>
   );

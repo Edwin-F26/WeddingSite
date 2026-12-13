@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef } from 'react';
 import { gsap, MOTION_OK } from '../lib/gsap';
 import useReveal from '../hooks/useReveal';
-import { dressCode } from '../data/wedding';
+import { useLang } from '../i18n';
 
 export default function DressCode() {
   const ref = useReveal();
   const swatchesRef = useRef(null);
+  const { t } = useLang();
+  const dress = t.dress;
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -29,21 +31,21 @@ export default function DressCode() {
     <section id="dress-code" ref={ref} className="section section--dress editorial-dress">
       <div className="editorial-dress__copy">
       <h2 className="script-heading" data-reveal>
-        Dress Code
+        {dress.heading}
       </h2>
       <div className="dress__copy">
         <p className="dress__intro" data-reveal>
-          <span>Formal Attire</span>
-          {dressCode.intro}
+          <span>{dress.formal}</span>
+          {dress.intro}
         </p>
 
         <div className="dress__guides">
           {[
-            ['Women', dressCode.women],
-            ['Men', dressCode.men],
-            ['Avoid', dressCode.avoid],
-          ].map(([title, items]) => (
-            <article key={title} className="dress__guide" data-reveal>
+            ['women', dress.womenTitle, dress.women],
+            ['men', dress.menTitle, dress.men],
+            ['avoid', dress.avoidTitle, dress.avoid],
+          ].map(([id, title, items]) => (
+            <article key={id} className="dress__guide" data-reveal>
               <h3>{title}</h3>
               <ul>
                 {items.map((item) => (
@@ -55,19 +57,22 @@ export default function DressCode() {
         </div>
 
         <p className="dress__note" data-reveal>
-          {dressCode.note}
+          {dress.note}
         </p>
       </div>
 
       </div>
-      <ul ref={swatchesRef} className="swatches" aria-label="Suggested colour palette">
-        {dressCode.palette.map((c) => (
+      <ul ref={swatchesRef} className="swatches" aria-label={dress.paletteLabel}>
+        {dress.palette.map((c) => (
           <li key={c.hex} className="swatch" style={{ '--swatch': c.hex }}>
             <span className="swatch__dot" />
             <span className="swatch__name">{c.name}</span>
           </li>
         ))}
       </ul>
+      <p className="dress__only" data-reveal>
+        {dress.onlyBlack}
+      </p>
     </section>
   );
 }

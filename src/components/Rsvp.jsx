@@ -5,10 +5,12 @@ import { HeartLace } from './Ornaments';
 import RsvpForm from './RsvpForm';
 import { supabaseConfigured } from '../lib/supabase';
 import { rsvp } from '../data/wedding';
+import { useLang } from '../i18n';
 
 export default function Rsvp() {
   const ref = useReveal();
   const heartRef = useRef(null);
+  const { t } = useLang();
 
   // The oversized lace heart rises into view and responds subtly to the
   // pointer, retaining the tactile feel without the previous envelope.
@@ -58,11 +60,11 @@ export default function Rsvp() {
     <div ref={heartRef} className="rsvp__heart">
       <HeartLace className="rsvp__heart-art" />
       <div className="rsvp__heart-copy">
-        <span className="rsvp__heart-title">Kindly Respond</span>
+        <span className="rsvp__heart-title">{t.rsvp.title}</span>
         <span className="rsvp__heart-small">
-        by {rsvp.deadline},
+        {t.rsvp.by} {t.rsvp.deadline},
           <br />
-          {supabaseConfigured ? 'using the form below' : <u>using the RSVP here</u>}
+          {supabaseConfigured ? t.rsvp.form : <u>{t.rsvp.link}</u>}
         </span>
       </div>
     </div>
@@ -80,7 +82,7 @@ export default function Rsvp() {
           href={rsvp.url}
           target="_blank"
           rel="noreferrer"
-          aria-label={`RSVP by ${rsvp.deadline}`}
+          aria-label={t.rsvp.aria(t.rsvp.deadline)}
           data-reveal
         >
           {heart}
@@ -88,8 +90,7 @@ export default function Rsvp() {
       )}
 
       <p className="rsvp__note" data-reveal>
-        We would love to know if you can join us. Please respond by{' '}
-        <strong>{rsvp.deadline}</strong>.
+        {t.rsvp.note} <strong>{t.rsvp.deadline}</strong>.
       </p>
 
       {supabaseConfigured ? (
@@ -98,7 +99,7 @@ export default function Rsvp() {
         </div>
       ) : (
         <a className="btn btn--wine" href={rsvp.url} target="_blank" rel="noreferrer" data-reveal>
-          RSVP
+          {t.rsvp.button}
         </a>
       )}
     </section>

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { gsap, MOTION_OK } from '../lib/gsap';
 import Petals from './Petals';
 import { couple, event } from '../data/wedding';
+import { LangToggle, useLang } from '../i18n';
 
 /**
  * Full-screen theatrical landing. Two wine curtains draw apart to reveal the
@@ -15,6 +16,7 @@ export default function Intro({ onReveal, onDone }) {
   const valanceRef = useRef(null);
   const contentRef = useRef(null);
   const [opening, setOpening] = useState(false);
+  const { t } = useLang();
 
   // Let the title emerge from darkness after the curtains settle.
   useLayoutEffect(() => {
@@ -105,8 +107,10 @@ export default function Intro({ onReveal, onDone }) {
         <div ref={valanceRef} className="curtain__valance" />
       </div>
 
+      <LangToggle className="lang-toggle--intro" />
+
       <div ref={contentRef} className="intro__content">
-        <span className="intro__eyebrow">An evening in Miami</span>
+        <span className="intro__eyebrow">{t.intro.eyebrow}</span>
         <img
           className="intro__wordmark"
           src="/images/logo-wordmark-light.png"
@@ -119,10 +123,10 @@ export default function Intro({ onReveal, onDone }) {
           type="button"
           className="intro__button"
           onClick={open}
-          aria-label={`Draw back the curtains for ${couple.first} and ${couple.second}'s invitation`}
+          aria-label={t.intro.aria(couple.first, couple.second)}
           disabled={opening}
         >
-          <span>Draw the curtains</span>
+          <span>{t.intro.button}</span>
           <span className="intro__button-mark" aria-hidden="true">✦</span>
         </button>
       </div>

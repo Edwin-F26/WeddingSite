@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
+import { useLang } from '../i18n';
 import { Rule } from './Ornaments';
 
 const EMPTY = {
@@ -19,6 +20,8 @@ export default function RsvpForm({ onDone }) {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
+  const { t } = useLang();
+  const labels = t.form;
 
   if (!supabaseConfigured) return null;
 
@@ -48,11 +51,7 @@ export default function RsvpForm({ onDone }) {
       console.error('RSVP insert failed', err);
       setStatus('error');
       // PGRST205 = table missing from PostgREST's schema cache (not created yet).
-      setError(
-        err.code === 'PGRST205' || err.code === '42P01'
-          ? 'The RSVP table has not been created yet.'
-          : 'Something went wrong sending your response. Please try again.',
-      );
+      setError(err.code === 'PGRST205' || err.code === '42P01' ? 'missing' : 'generic');
       return;
     }
 
@@ -63,13 +62,9 @@ export default function RsvpForm({ onDone }) {
   if (status === 'done') {
     return (
       <div className="rsvp-form rsvp-form--done" role="status">
-        <p className="rsvp-form__thanks">Thank you, {form.name.trim().split(' ')[0]}!</p>
+        <p className="rsvp-form__thanks">{labels.thanks(form.name.trim().split(' ')[0])}</p>
         <Rule />
-        <p className="rsvp-form__sub">
-          {attending
-            ? 'We can\u2019t wait to celebrate with you.'
-            : 'We\u2019ll miss you, and we appreciate you letting us know.'}
-        </p>
+        <p className="rsvp-form__sub">{attending ? labels.yes : labels.no}</p>
       </div>
     );
   }
@@ -77,7 +72,7 @@ export default function RsvpForm({ onDone }) {
   return (
     <form className="rsvp-form" onSubmit={submit} noValidate={false}>
       <div className="field">
-        <label htmlFor="rsvp-name">Full name</label>
+        <label htmlFor="rsvp-name">{labels.name}</label>
         <input
           id="rsvp-name"
           name="name"
@@ -92,7 +87,7 @@ export default function RsvpForm({ onDone }) {
 
       <div className="field">
         <label htmlFor="rsvp-email">
-          Email <span className="field__opt">(optional)</span>
+          {labels.email} <span className="field__opt">{labels.optional}</span>
         </label>
         <input
           id="rsvp-email"
@@ -106,7 +101,7 @@ export default function RsvpForm({ onDone }) {
       </div>
 
       <fieldset className="field field--choice">
-        <legend>Will you be joining us?</legend>
+        <legend>{labels.joining}</legend>
         <label className={`choice ${form.attending === 'yes' ? 'is-selected' : ''}`}>
           <input
             type="radio"
@@ -116,7 +111,7 @@ export default function RsvpForm({ onDone }) {
             checked={form.attending === 'yes'}
             onChange={update}
           />
-          Joyfully accept
+          {labels.accept}
         </label>
         <label className={`choice ${form.attending === 'no' ? 'is-selected' : ''}`}>
           <input
@@ -126,14 +121,14 @@ export default function RsvpForm({ onDone }) {
             checked={form.attending === 'no'}
             onChange={update}
           />
-          Regretfully decline
+          {labels.decline}
         </label>
       </fieldset>
 
       {attending && (
         <>
           <div className="field">
-            <label htmlFor="rsvp-guests">Number of guests (including you)</label>
+            <label htmlFor="rsvp-guests">{labels.guests}</label>
             <select id="rsvp-guests" name="guests" value={form.guests} onChange={update}>
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <option key={n} value={n}>
@@ -145,7 +140,7 @@ export default function RsvpForm({ onDone }) {
 
           <div className="field">
             <label htmlFor="rsvp-dietary">
-              Dietary needs <span className="field__opt">(optional)</span>
+              {labels.dietary} <span className="field__opt">{labels.optional}</span>
             </label>
             <input
               id="rsvp-dietary"
@@ -161,7 +156,7 @@ export default function RsvpForm({ onDone }) {
 
       <div className="field">
         <label htmlFor="rsvp-message">
-          A note for the couple <span className="field__opt">(optional)</span>
+          {labels.message} <span className="field__opt">{labels.optional}</span>
         </label>
         <textarea
           id="rsvp-message"
@@ -175,12 +170,12 @@ export default function RsvpForm({ onDone }) {
 
       {status === 'error' && (
         <p className="rsvp-form__error" role="alert">
-          {error}
+          {error === 'missing' ? labels.missing : labels.error}
         </p>
       )}
 
       <button type="submit" className="btn btn--wine" disabled={status === 'submitting'}>
-        {status === 'submitting' ? 'Sending\u2026' : 'Send RSVP'}
+        {status === 'submitting' ? labels.sending : labels.send}
       </button>
     </form>
   );

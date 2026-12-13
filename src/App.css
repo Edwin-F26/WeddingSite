@@ -1656,21 +1656,6 @@
   text-align: left;
 }
 
-.section--location::after {
-  content: '01';
-  position: absolute;
-  right: 3%;
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: var(--sans);
-  font-size: clamp(10rem, 28vw, 20rem);
-  font-weight: 700;
-  letter-spacing: -0.09em;
-  line-height: 1;
-  color: rgba(71, 18, 37, 0.38);
-  z-index: 0;
-}
-
 .section--location > * {
   position: relative;
   z-index: 1;
