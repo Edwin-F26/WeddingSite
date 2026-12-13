@@ -2,7 +2,7 @@ import useReveal from '../hooks/useReveal';
 import Countdown from './Countdown';
 import { couple, venue, event } from '../data/wedding';
 import { useLang } from '../i18n';
-import steps from '../../images/WalkingDownSteps.jpeg';
+import steps from '../../images/newImage.JPG';
 
 export default function Location() {
   const ref = useReveal();

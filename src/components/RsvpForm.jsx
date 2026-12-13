@@ -7,10 +7,23 @@ const EMPTY = {
   name: '',
   email: '',
   attending: '',
-  guests: '1',
   dietary: '',
   message: '',
 };
+
+function emailProblem(value) {
+  const email = value.trim();
+  if (!email) return 'required';
+
+  const match = email.match(
+    /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9])?@([A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+)$/,
+  );
+  if (!match) return 'invalid';
+
+  const tld = match[1].split('.').pop();
+  if (!tld || tld.length < 2 || !/^[A-Za-z]+$/.test(tld)) return 'invalid';
+  return '';
+}
 
 /**
  * RSVP form that writes one row to the Supabase `rsvps` table.
@@ -20,8 +33,10 @@ export default function RsvpForm({ onDone }) {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
+  const [emailTouched, setEmailTouched] = useState(false);
   const { t } = useLang();
   const labels = t.form;
+  const emailIssue = emailTouched ? emailProblem(form.email) : '';
 
   if (!supabaseConfigured) return null;
 
@@ -35,14 +50,17 @@ export default function RsvpForm({ onDone }) {
   const submit = async (e) => {
     e.preventDefault();
     if (status === 'submitting') return;
-    setStatus('submitting');
     setError('');
+    setEmailTouched(true);
+    if (emailProblem(form.email)) return;
+
+    setStatus('submitting');
 
     const { error: err } = await supabase.from('rsvps').insert({
       name: form.name.trim(),
-      email: form.email.trim() || null,
+      email: form.email.trim(),
       attending,
-      guests: attending ? Number(form.guests) : 1,
+      guests: 1,
       dietary: attending ? form.dietary.trim() || null : null,
       message: form.message.trim() || null,
     });
@@ -70,7 +88,8 @@ export default function RsvpForm({ onDone }) {
   }
 
   return (
-    <form className="rsvp-form" onSubmit={submit} noValidate={false}>
+    <form className="rsvp-form" onSubmit={submit} noValidate>
+      <p className="rsvp-form__each">{labels.oneEach}</p>
       <div className="field">
         <label htmlFor="rsvp-name">{labels.name}</label>
         <input
@@ -85,19 +104,28 @@ export default function RsvpForm({ onDone }) {
         />
       </div>
 
-      <div className="field">
+      <div className={`field ${emailIssue ? 'field--invalid' : ''}`}>
         <label htmlFor="rsvp-email">
-          {labels.email} <span className="field__opt">{labels.optional}</span>
+          {labels.email} <span className="field__opt">{labels.emailHint}</span>
         </label>
         <input
           id="rsvp-email"
           name="email"
           type="email"
           autoComplete="email"
+          required
           maxLength={254}
           value={form.email}
+          aria-invalid={emailIssue ? 'true' : 'false'}
+          aria-describedby={emailIssue ? 'rsvp-email-error' : undefined}
+          onBlur={() => setEmailTouched(true)}
           onChange={update}
         />
+        {emailIssue && (
+          <p id="rsvp-email-error" className="field__error" role="alert">
+            {emailIssue === 'required' ? labels.emailRequired : labels.emailInvalid}
+          </p>
+        )}
       </div>
 
       <fieldset className="field field--choice">
@@ -128,19 +156,8 @@ export default function RsvpForm({ onDone }) {
       {attending && (
         <>
           <div className="field">
-            <label htmlFor="rsvp-guests">{labels.guests}</label>
-            <select id="rsvp-guests" name="guests" value={form.guests} onChange={update}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
             <label htmlFor="rsvp-dietary">
-              {labels.dietary} <span className="field__opt">{labels.optional}</span>
+              {labels.dietary} <span className="field__opt">{labels.allergies}</span>
             </label>
             <input
               id="rsvp-dietary"

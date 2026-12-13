@@ -5,47 +5,45 @@ import { useLang } from '../i18n';
 
 export default function DressCode() {
   const ref = useReveal();
-  const swatchesRef = useRef(null);
+  const sealRef = useRef(null);
   const { t } = useLang();
   const dress = t.dress;
+  const color = dress.palette[0];
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        gsap.from('.swatch', {
-          scale: 0,
+        gsap.from('.editorial-dress__dot', {
+          scale: 0.72,
           opacity: 0,
-          y: 16,
-          stagger: 0.08,
-          duration: 0.8,
-          ease: 'back.out(2)',
-          scrollTrigger: { trigger: swatchesRef.current, start: 'top 85%', once: true },
+          duration: 0.9,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: sealRef.current, start: 'top 85%', once: true },
         });
       });
-    }, swatchesRef);
+    }, sealRef);
     return () => ctx.revert();
   }, []);
 
+  const guides = [
+    ['women', dress.womenTitle, dress.women],
+    ['men', dress.menTitle, dress.men],
+    ['avoid', dress.avoidTitle, dress.avoid],
+  ];
+
   return (
     <section id="dress-code" ref={ref} className="section section--dress editorial-dress">
-      <div className="editorial-dress__copy">
-      <h2 className="script-heading" data-reveal>
-        {dress.heading}
-      </h2>
-      <div className="dress__copy">
-        <p className="dress__intro" data-reveal>
-          <span>{dress.formal}</span>
-          {dress.intro}
-        </p>
+      <div className="editorial-dress__inner">
+        <header className="editorial-dress__head" data-reveal>
+          <p className="editorial-dress__kicker">{dress.formal}</p>
+          <h2 className="editorial-dress__title">{dress.heading}</h2>
+          <p className="editorial-dress__lede">{dress.intro}</p>
+        </header>
 
-        <div className="dress__guides">
-          {[
-            ['women', dress.womenTitle, dress.women],
-            ['men', dress.menTitle, dress.men],
-            ['avoid', dress.avoidTitle, dress.avoid],
-          ].map(([id, title, items]) => (
-            <article key={id} className="dress__guide" data-reveal>
+        <div className="editorial-dress__guides">
+          {guides.map(([id, title, items]) => (
+            <article key={id} className="editorial-dress__guide" data-reveal>
               <h3>{title}</h3>
               <ul>
                 {items.map((item) => (
@@ -56,23 +54,22 @@ export default function DressCode() {
           ))}
         </div>
 
-        <p className="dress__note" data-reveal>
+        <div ref={sealRef} className="editorial-dress__seal" data-reveal>
+          <span
+            className="editorial-dress__dot"
+            style={{ '--swatch': color.hex }}
+            role="img"
+            aria-label={`${dress.paletteLabel}: ${color.name}`}
+          />
+          <span className="editorial-dress__seal-name">{color.name}</span>
+        </div>
+
+        <p className="editorial-dress__note" data-reveal>
           {dress.note}
         </p>
       </div>
 
-      </div>
-      <ul ref={swatchesRef} className="swatches" aria-label={dress.paletteLabel}>
-        {dress.palette.map((c) => (
-          <li key={c.hex} className="swatch" style={{ '--swatch': c.hex }}>
-            <span className="swatch__dot" />
-            <span className="swatch__name">{c.name}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="dress__only" data-reveal>
-        {dress.onlyBlack}
-      </p>
+      <p className="editorial-dress__rule">{dress.onlyBlack}</p>
     </section>
   );
 }
