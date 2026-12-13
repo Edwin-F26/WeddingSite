@@ -26,7 +26,8 @@ export default function DressCode() {
   }, []);
 
   return (
-    <section id="dress-code" ref={ref} className="section section--dress">
+    <section id="dress-code" ref={ref} className="section section--dress editorial-dress">
+      <div className="editorial-dress__copy">
       <h2 className="script-heading" data-reveal>
         Dress Code
       </h2>
@@ -58,6 +59,7 @@ export default function DressCode() {
         </p>
       </div>
 
+      </div>
       <ul ref={swatchesRef} className="swatches" aria-label="Suggested colour palette">
         {dressCode.palette.map((c) => (
           <li key={c.hex} className="swatch" style={{ '--swatch': c.hex }}>

@@ -38,11 +38,11 @@ export const venue = {
 };
 
 export const schedule = [
-  { time: '3:30 PM', title: 'Guests arrival', icon: 'bouquet' },
-  { time: '4:00 PM', title: 'Ceremony', icon: 'rings' },
-  { time: '4:45 PM', title: 'Cocktail Hour', icon: 'glasses' },
-  { time: '5:45 PM', title: 'Wedding dinner', icon: 'dinner' },
-  { time: '10:00 PM', title: 'End of the evening', icon: 'moon' },
+  { time: '3:30 PM', title: 'Guests arrival', label: 'arrival', icon: 'bouquet' },
+  { time: '4:00 PM', title: 'Ceremony', label: 'ceremony', icon: 'rings' },
+  { time: '4:45 PM', title: 'Cocktail Hour', label: 'cocktails', icon: 'glasses' },
+  { time: '5:45 PM', title: 'Wedding dinner', label: 'dinner', icon: 'dinner' },
+  { time: '10:00 PM', title: 'End of the evening', label: 'farewell', icon: 'moon' },
 ];
 
 export const dressCode = {

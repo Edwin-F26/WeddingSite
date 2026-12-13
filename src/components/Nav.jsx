@@ -4,7 +4,7 @@ import { couple } from '../data/wedding';
 const LINKS = [
   { href: '#invitation', label: 'Invitation' },
   { href: '#location', label: 'Location' },
-  { href: '#schedule', label: 'Schedule' },
+  { href: '#schedule', label: 'Itinerary' },
   { href: '#dress-code', label: 'Dress Code' },
   { href: '#rsvp', label: 'RSVP' },
 ];

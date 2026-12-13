@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import './App.css';
+import './editorial.css';
 import Intro from './components/Intro';
 import Nav from './components/Nav';
 import Invitation from './components/Invitation';
