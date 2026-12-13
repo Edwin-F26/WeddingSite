@@ -14,15 +14,6 @@ export default function Location() {
       </div>
 
       <div className="editorial-story__center">
-        <img
-          className="editorial-story__mark"
-          src="/images/logo-monogram.png"
-          alt=""
-          data-reveal
-        />
-        <p className="editorial-story__kicker" data-reveal>
-          {event.dateStamp} · {event.city}
-        </p>
         <h2 data-reveal>
           {venue.name}
           <span>{venue.subtitle}</span>
@@ -43,6 +34,9 @@ export default function Location() {
           </a>
         </div>
         <Countdown />
+        <p className="editorial-story__kicker" data-reveal>
+          {event.dateStamp} · {event.city}
+        </p>
       </div>
 
       <div className="editorial-story__side editorial-story__side--right" aria-hidden="true">
